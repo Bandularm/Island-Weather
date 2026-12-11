@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102131"><meta name="description" content="Island Weather — live weather, forecasts, air quality and weather insights across Sri Lanka.">
+<title>Island Weather | Sri Lanka</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="aurora a1"></div><div class="aurora a2"></div><div class="rain-layer" id="rainLayer"></div>
+<div class="app">
+<header class="topbar">
+ <a class="brand" href="#"><span class="brand-icon">☼</span><span>island<span class="thin">weather</span><small>SRI LANKA • WEATHER INTELLIGENCE</small></span></a>
+ <div class="toolbar">
+  <span class="live"><i></i> LIVE DATA</span>
+  <button class="icon-btn" id="unitBtn" title="Change temperature unit">°C</button>
+  <button class="icon-btn" id="languageBtn" title="Change language">EN</button>
+  <button class="icon-btn" id="refreshBtn" title="Refresh weather">↻</button>
+ </div>
+</header>
+
+<section class="hero glass">
+ <div class="hero-top">
+  <div><p class="kicker" data-i18n="weather_in">WEATHER IN SRI LANKA</p><div class="place-line"><h1 id="placeName">Colombo</h1><button id="favoriteBtn" class="favorite" title="Add to favourites">☆</button></div><p class="date" id="localDate">Loading local time…</p></div>
+  <div class="search-wrap"><span>⌕</span><input id="placeSearch" list="placeOptions" placeholder="Search a city or town…" autocomplete="off"><datalist id="placeOptions"></datalist><button id="searchBtn">Search</button></div>
+ </div>
+ <div class="current">
+  <div class="current-info"><div class="temp"><span id="tempNow">--</span><sup>°</sup></div><div class="condition" id="condition">Loading weather…</div><div class="hi-low"><span id="hi">H --°</span><b></b><span id="lo">L --°</span></div><div class="feels">Feels like <strong id="feels">--°</strong></div></div>
+  <div class="weather-scene" id="weatherScene"><div class="sun-halo"></div><div class="sun"></div><div class="cloud cloud-one"></div><div class="cloud cloud-two"></div><div class="drops" id="drops"></div></div>
+ </div>
+ <div class="stats-grid">
+  <div class="stat"><span>💧</span><div><small>HUMIDITY</small><strong id="humidity">--</strong></div></div>
+  <div class="stat"><span>🌬️</span><div><small>WIND SPEED</small><strong id="wind">--</strong></div></div>
+  <div class="stat"><span>☔</span><div><small>RAIN CHANCE</small><strong id="rain">--</strong></div></div>
+  <div class="stat"><span>☀️</span><div><small>UV INDEX</small><strong id="uv">--</strong></div></div>
+  <div class="stat"><span>🧭</span><div><small>WIND DIRECTION</small><strong id="windDir">--</strong></div></div>
+  <div class="stat"><span>🌡️</span><div><small>PRESSURE</small><strong id="pressure">--</strong></div></div>
+  <div class="stat"><span>👁️</span><div><small>VISIBILITY</small><strong id="visibility">--</strong></div></div>
+  <div class="stat"><span>🌫️</span><div><small>CLOUD COVER</small><strong id="cloud">--</strong></div></div>
+ </div>
+</section>
+
+<nav class="tabs" aria-label="Weather sections">
+ <button class="tab active" data-tab="forecast">Forecast</button><button class="tab" data-tab="map">Weather map</button><button class="tab" data-tab="air">Air quality</button><button class="tab" data-tab="compare">Compare cities</button>
+</nav>
+
+<section class="tab-panel active" id="tab-forecast">
+ <div class="two-col">
+  <article class="glass panel"><div class="panel-head"><div><p class="kicker">SHORT-TERM OUTLOOK</p><h2>Next 24 hours</h2></div><span class="muted">Sri Lanka time</span></div><div class="hourly" id="hourly"><p class="loading">Loading hourly forecast…</p></div></article>
+  <article class="glass panel sun-panel"><div class="panel-head"><div><p class="kicker">DAYLIGHT</p><h2>Sun & daylight</h2></div><span class="sun-symbol">☀</span></div><div class="sun-times"><div><span>🌅</span><small>SUNRISE</small><strong id="sunrise">--:--</strong></div><div><span>🌇</span><small>SUNSET</small><strong id="sunset">--:--</strong></div></div><div class="daylight-track"><i id="daylightProgress"></i></div><p class="muted" id="daylightText">Daylight information</p><div class="extra-metrics"><div><small>DEW POINT</small><b id="dew">--°</b></div><div><small>PRECIPITATION</small><b id="precip">-- mm</b></div><div><small>WIND GUSTS</small><b id="gust">-- km/h</b></div></div></article>
+ </div>
+ <article class="glass panel"><div class="panel-head"><div><p class="kicker">PLAN YOUR WEEK</p><h2>16-day forecast</h2></div><span class="pill">EXTENDED OUTLOOK</span></div><div class="daily" id="daily"><p class="loading">Loading extended forecast…</p></div></article>
+ <div class="two-col">
+  <article class="glass panel"><div class="panel-head"><div><p class="kicker">TEMPERATURE TREND</p><h2>Coming days</h2></div></div><canvas id="tempChart" height="180"></canvas></article>
+  <article class="glass panel"><div class="panel-head"><div><p class="kicker">RAIN OUTLOOK</p><h2>Rain probability</h2></div></div><canvas id="rainChart" height="180"></canvas></article>
+ </div>
+ <article class="glass panel"><div class="panel-head"><div><p class="kicker">WEATHER GUIDANCE</p><h2>Today's smart briefing</h2></div><span>✦</span></div><div class="insights" id="insights"><p class="muted">Preparing your local weather briefing…</p></div></article>
+</section>
+
+<section class="tab-panel" id="tab-map">
+ <article class="glass panel"><div class="panel-head"><div><p class="kicker">EXPLORE THE ISLAND</p><h2>Weather across Sri Lanka</h2></div><span class="muted">Select a marker to view a location</span></div><div id="weatherMap"></div><div class="map-legend"><span>● Selected location</span><span>● Other forecast locations</span><span>Map © OpenStreetMap contributors</span></div></article>
+</section>
+
+<section class="tab-panel" id="tab-air">
+ <div class="air-hero glass panel"><div><p class="kicker">BREATHE A LITTLE EASIER</p><h2>Air quality in <span id="airPlace">Colombo</span></h2><p class="muted">Estimated air quality indicators for your selected location.</p></div><div class="aqi-circle" id="aqiCircle"><strong id="aqi">--</strong><small>US AQI</small></div></div>
+ <div class="air-grid">
+  <article class="glass panel pollutant"><span>PM2.5</span><strong id="pm25">--</strong><small>Fine particles · µg/m³</small></article>
+  <article class="glass panel pollutant"><span>PM10</span><strong id="pm10">--</strong><small>Coarse particles · µg/m³</small></article>
+  <article class="glass panel pollutant"><span>O₃</span><strong id="ozone">--</strong><small>Ozone · µg/m³</small></article>
+  <article class="glass panel pollutant"><span>NO₂</span><strong id="no2">--</strong><small>Nitrogen dioxide · µg/m³</small></article>
+ </div>
+ <article class="glass panel"><p class="kicker">WHAT DOES IT MEAN?</p><h2 id="airStatus">Waiting for air quality data</h2><p class="muted" id="airAdvice">Air quality information will appear here when available.</p><p class="disclaimer">Air-quality data is modelled guidance, not a substitute for official local monitoring or medical advice.</p></article>
+</section>
+
+<section class="tab-panel" id="tab-compare">
+ <article class="glass panel"><div class="panel-head"><div><p class="kicker">ISLAND-WIDE SNAPSHOT</p><h2>Compare Sri Lankan cities</h2></div><button class="text-btn" id="compareRefresh">Refresh all</button></div><p class="muted">Compare current modelled temperatures and conditions for selected cities.</p><div class="compare-grid" id="compareGrid"><p class="loading">Loading city comparison…</p></div></article>
+</section>
+
+<section class="glass alerts panel"><div class="panel-head"><div><p class="kicker">WEATHER WATCH</p><h2>Local weather notices</h2></div><span class="pill">AUTO-GENERATED</span></div><div id="alerts"><p class="muted">Checking forecast conditions…</p></div><p class="disclaimer">These are automated forecast-based notices, not official disaster or meteorological warnings. Follow Sri Lanka's Department of Meteorology and Disaster Management Centre for authoritative alerts.</p></section>
+
+<footer><div class="footer-brand">☼ Island Weather <span>Made for Sri Lanka</span></div><div>Forecast data: <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a> · Map: OpenStreetMap</div><div class="footer-actions"><button id="shareBtn">Share forecast ↗</button><button id="locBtn">◎ Use my location</button></div><small id="updated">Waiting for weather data</small></footer>
+<div class="toast" id="toast" role="status"></div>
+</div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="app.js"></script>
+</body></html>
