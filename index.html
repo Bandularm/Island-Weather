@@ -1,88 +1,638 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#102131"><meta name="description" content="Island Weather — live weather, forecasts, air quality and weather insights across Sri Lanka.">
-<title>Island Weather | Sri Lanka</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<link rel="stylesheet" href="styles.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#070f1a">
+  <meta name="description" content="Island Weather — Your Island. Your Weather. Live weather, hourly and 16-day forecasts, air quality, and an interactive map across Sri Lanka.">
+  <meta property="og:title" content="Island Weather | Your Island. Your Weather.">
+  <meta property="og:description" content="Live weather, hourly and 16-day forecasts, air quality, and an interactive map across Sri Lanka.">
+  <meta property="og:type" content="website">
+  <title>Island Weather | Your Island. Your Weather.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=IBM+Plex+Mono:wght@400;500&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.1.0/dist/maplibre-gl.css" crossorigin="">
+  <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
-<div class="aurora a1"></div><div class="aurora a2"></div><div class="rain-layer" id="rainLayer"></div>
-<div class="app">
-<header class="topbar">
- <a class="brand" href="#"><span class="brand-icon">☼</span><span>island<span class="thin">weather</span><small>SRI LANKA • WEATHER INTELLIGENCE</small></span></a>
- <div class="toolbar">
-  <span class="live"><i></i> LIVE DATA</span>
-  <button class="icon-btn" id="unitBtn" title="Change temperature unit">°C</button>
-  <button class="icon-btn" id="languageBtn" title="Change language">EN</button>
-  <button class="icon-btn" id="refreshBtn" title="Refresh weather">↻</button>
- </div>
-</header>
+  <a class="skip-link" href="#mainContent">Skip to forecast</a>
 
-<section class="hero glass">
- <div class="hero-top">
-  <div><p class="kicker" data-i18n="weather_in">WEATHER IN SRI LANKA</p><div class="place-line"><h1 id="placeName">Colombo</h1><button id="favoriteBtn" class="favorite" title="Add to favourites">☆</button></div><p class="date" id="localDate">Loading local time…</p></div>
-  <div class="search-wrap"><span>⌕</span><input id="placeSearch" list="placeOptions" placeholder="Search a city or town…" autocomplete="off"><datalist id="placeOptions"></datalist><button id="searchBtn">Search</button></div>
- </div>
- <div class="current">
-  <div class="current-info"><div class="temp"><span id="tempNow">--</span><sup>°</sup></div><div class="condition" id="condition">Loading weather…</div><div class="hi-low"><span id="hi">H --°</span><b></b><span id="lo">L --°</span></div><div class="feels">Feels like <strong id="feels">--°</strong></div></div>
-  <div class="weather-scene" id="weatherScene"><div class="sun-halo"></div><div class="sun"></div><div class="cloud cloud-one"></div><div class="cloud cloud-two"></div><div class="drops" id="drops"></div></div>
- </div>
- <div class="stats-grid">
-  <div class="stat"><span>💧</span><div><small>HUMIDITY</small><strong id="humidity">--</strong></div></div>
-  <div class="stat"><span>🌬️</span><div><small>WIND SPEED</small><strong id="wind">--</strong></div></div>
-  <div class="stat"><span>☔</span><div><small>RAIN CHANCE</small><strong id="rain">--</strong></div></div>
-  <div class="stat"><span>☀️</span><div><small>UV INDEX</small><strong id="uv">--</strong></div></div>
-  <div class="stat"><span>🧭</span><div><small>WIND DIRECTION</small><strong id="windDir">--</strong></div></div>
-  <div class="stat"><span>🌡️</span><div><small>PRESSURE</small><strong id="pressure">--</strong></div></div>
-  <div class="stat"><span>👁️</span><div><small>VISIBILITY</small><strong id="visibility">--</strong></div></div>
-  <div class="stat"><span>🌫️</span><div><small>CLOUD COVER</small><strong id="cloud">--</strong></div></div>
- </div>
-</section>
+  <header class="site-header" id="siteHeader">
+    <div class="header-inner">
+      <a class="brand" href="#top" aria-label="Island Weather home">
+        <span class="brand-icon" aria-hidden="true">☼</span>
+        <span class="brand-wordmark">island<span class="thin">weather</span></span>
+      </a>
 
-<nav class="tabs" aria-label="Weather sections">
- <button class="tab active" data-tab="forecast">Forecast</button><button class="tab" data-tab="map">Weather map</button><button class="tab" data-tab="air">Air quality</button><button class="tab" data-tab="compare">Compare cities</button>
-</nav>
+      <nav class="site-nav" aria-label="Primary">
+        <a class="nav-link is-active" href="#forecast" data-section="forecast">Forecast</a>
+        <a class="nav-link" href="#map" data-section="map">Map</a>
+        <a class="nav-link" href="#air-quality" data-section="air-quality">Air quality</a>
+        <a class="nav-link" href="#cities" data-section="cities">Cities</a>
+      </nav>
 
-<section class="tab-panel active" id="tab-forecast">
- <div class="two-col">
-  <article class="glass panel"><div class="panel-head"><div><p class="kicker">SHORT-TERM OUTLOOK</p><h2>Next 24 hours</h2></div><span class="muted">Sri Lanka time</span></div><div class="hourly" id="hourly"><p class="loading">Loading hourly forecast…</p></div></article>
-  <article class="glass panel sun-panel"><div class="panel-head"><div><p class="kicker">DAYLIGHT</p><h2>Sun & daylight</h2></div><span class="sun-symbol">☀</span></div><div class="sun-times"><div><span>🌅</span><small>SUNRISE</small><strong id="sunrise">--:--</strong></div><div><span>🌇</span><small>SUNSET</small><strong id="sunset">--:--</strong></div></div><div class="daylight-track"><i id="daylightProgress"></i></div><p class="muted" id="daylightText">Daylight information</p><div class="extra-metrics"><div><small>DEW POINT</small><b id="dew">--°</b></div><div><small>PRECIPITATION</small><b id="precip">-- mm</b></div><div><small>WIND GUSTS</small><b id="gust">-- km/h</b></div></div></article>
- </div>
- <article class="glass panel"><div class="panel-head"><div><p class="kicker">PLAN YOUR WEEK</p><h2>16-day forecast</h2></div><span class="pill">EXTENDED OUTLOOK</span></div><div class="daily" id="daily"><p class="loading">Loading extended forecast…</p></div></article>
- <div class="two-col">
-  <article class="glass panel"><div class="panel-head"><div><p class="kicker">TEMPERATURE TREND</p><h2>Coming days</h2></div></div><canvas id="tempChart" height="180"></canvas></article>
-  <article class="glass panel"><div class="panel-head"><div><p class="kicker">RAIN OUTLOOK</p><h2>Rain probability</h2></div></div><canvas id="rainChart" height="180"></canvas></article>
- </div>
- <article class="glass panel"><div class="panel-head"><div><p class="kicker">WEATHER GUIDANCE</p><h2>Today's smart briefing</h2></div><span>✦</span></div><div class="insights" id="insights"><p class="muted">Preparing your local weather briefing…</p></div></article>
-</section>
+      <div class="header-action">
+        <button class="btn-primary-nav" id="locBtn" type="button">
+          <svg class="icon-15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3.2"></circle>
+            <path d="M12 2v3.2M12 18.8V22M2 12h3.2M18.8 12H22"></path>
+            <circle cx="12" cy="12" r="8" stroke-opacity="0.45"></circle>
+          </svg>
+          <span>Use location</span>
+        </button>
+        <button class="menu-toggle" id="menuToggle" type="button" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="mobileNav">
+          <svg class="icon-20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <path d="M4 7h16M4 17h16"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
 
-<section class="tab-panel" id="tab-map">
- <article class="glass panel"><div class="panel-head"><div><p class="kicker">EXPLORE THE ISLAND</p><h2>Weather across Sri Lanka</h2></div><span class="muted">Select a marker to view a location</span></div><div id="weatherMap"></div><div class="map-legend"><span>● Selected location</span><span>● Other forecast locations</span><span>Map © OpenStreetMap contributors</span></div></article>
-</section>
+    <nav class="mobile-nav" id="mobileNav" aria-label="Mobile navigation" hidden>
+      <a class="mobile-nav-link" href="#forecast" data-section="forecast">Forecast</a>
+      <a class="mobile-nav-link" href="#map" data-section="map">Map</a>
+      <a class="mobile-nav-link" href="#air-quality" data-section="air-quality">Air quality</a>
+      <a class="mobile-nav-link" href="#cities" data-section="cities">Cities</a>
+      <button class="mobile-nav-link mobile-nav-action" id="mobileLocBtn" type="button">Use my current location</button>
+    </nav>
+  </header>
 
-<section class="tab-panel" id="tab-air">
- <div class="air-hero glass panel"><div><p class="kicker">BREATHE A LITTLE EASIER</p><h2>Air quality in <span id="airPlace">Colombo</span></h2><p class="muted">Estimated air quality indicators for your selected location.</p></div><div class="aqi-circle" id="aqiCircle"><strong id="aqi">--</strong><small>US AQI</small></div></div>
- <div class="air-grid">
-  <article class="glass panel pollutant"><span>PM2.5</span><strong id="pm25">--</strong><small>Fine particles · µg/m³</small></article>
-  <article class="glass panel pollutant"><span>PM10</span><strong id="pm10">--</strong><small>Coarse particles · µg/m³</small></article>
-  <article class="glass panel pollutant"><span>O₃</span><strong id="ozone">--</strong><small>Ozone · µg/m³</small></article>
-  <article class="glass panel pollutant"><span>NO₂</span><strong id="no2">--</strong><small>Nitrogen dioxide · µg/m³</small></article>
- </div>
- <article class="glass panel"><p class="kicker">WHAT DOES IT MEAN?</p><h2 id="airStatus">Waiting for air quality data</h2><p class="muted" id="airAdvice">Air quality information will appear here when available.</p><p class="disclaimer">Air-quality data is modelled guidance, not a substitute for official local monitoring or medical advice.</p></article>
-</section>
+  <section class="hero" id="top" aria-label="Current weather">
+    <div class="hero-media" aria-hidden="true">
+      <img class="hero-backdrop is-active" data-scene="clear" src="./src/assets/images/sri_lanka_clear_1796979631145.jpg" alt="" referrerpolicy="no-referrer" loading="eager" fetchpriority="high" decoding="async">
+      <img class="hero-backdrop" data-scene="cloudy" src="./src/assets/images/sri_lanka_cloudy_1796979632345.jpg" alt="" referrerpolicy="no-referrer" loading="lazy" decoding="async">
+      <img class="hero-backdrop" data-scene="rain" src="./src/assets/images/sri_lanka_rain_1796979634135.jpg" alt="" referrerpolicy="no-referrer" loading="lazy" decoding="async">
+      <canvas class="hero-fx" id="heroFx"></canvas>
+      <div class="hero-scrim"></div>
+    </div>
 
-<section class="tab-panel" id="tab-compare">
- <article class="glass panel"><div class="panel-head"><div><p class="kicker">ISLAND-WIDE SNAPSHOT</p><h2>Compare Sri Lankan cities</h2></div><button class="text-btn" id="compareRefresh">Refresh all</button></div><p class="muted">Compare current modelled temperatures and conditions for selected cities.</p><div class="compare-grid" id="compareGrid"><p class="loading">Loading city comparison…</p></div></article>
-</section>
+    <div class="container hero-inner">
+      <div class="hero-toolbar glass-panel">
+        <div class="search-box" id="searchBox">
+          <svg class="search-icon icon-16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"></circle>
+            <path d="m20 20-3.8-3.8"></path>
+          </svg>
+          <input
+            id="placeSearch"
+            type="search"
+            placeholder="Search a Sri Lankan city or town…"
+            autocomplete="off"
+            spellcheck="false"
+            role="combobox"
+            aria-label="Search a Sri Lankan city or town"
+            aria-autocomplete="list"
+            aria-expanded="false"
+            aria-controls="searchDropdown"
+          >
+          <button class="search-clear" id="searchClear" type="button" aria-label="Clear search" hidden>
+            <svg class="icon-14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <path d="M18 6 6 18M6 6l12 12"></path>
+            </svg>
+          </button>
+          <button class="search-submit" id="searchBtn" type="button">Search</button>
+          <ul class="search-dropdown" id="searchDropdown" role="listbox" aria-label="Matching Sri Lankan locations" hidden></ul>
+        </div>
 
-<section class="glass alerts panel"><div class="panel-head"><div><p class="kicker">WEATHER WATCH</p><h2>Local weather notices</h2></div><span class="pill">AUTO-GENERATED</span></div><div id="alerts"><p class="muted">Checking forecast conditions…</p></div><p class="disclaimer">These are automated forecast-based notices, not official disaster or meteorological warnings. Follow Sri Lanka's Department of Meteorology and Disaster Management Centre for authoritative alerts.</p></section>
+        <div class="toolbar-utilities">
+          <div class="segmented" role="group" aria-label="Temperature unit">
+            <button class="seg-btn is-active" id="unitC" type="button" data-unit="C" aria-pressed="true">°C</button>
+            <button class="seg-btn" id="unitF" type="button" data-unit="F" aria-pressed="false">°F</button>
+          </div>
+          <button class="tool-btn" id="refreshBtn" type="button" aria-label="Refresh weather data" title="Refresh weather">
+            <svg class="icon-16 refresh-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12a9 9 0 1 1-2.64-6.36"></path>
+              <path d="M21 3v6h-6"></path>
+            </svg>
+            <span class="tool-label">Refresh</span>
+          </button>
+          <button class="tool-btn" id="shareBtn" type="button" aria-label="Share forecast" title="Share forecast">
+            <svg class="icon-16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 16V4m0 0-4.5 4.5M12 4l4.5 4.5"></path>
+              <path d="M4 15v3.2A1.8 1.8 0 0 0 5.8 20h12.4a1.8 1.8 0 0 0 1.8-1.8V15"></path>
+            </svg>
+            <span class="tool-label">Share</span>
+          </button>
+        </div>
+      </div>
 
-<footer><div class="footer-brand">☼ Island Weather <span>Made for Sri Lanka</span></div><div>Forecast data: <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a> · Map: OpenStreetMap</div><div class="footer-actions"><button id="shareBtn">Share forecast ↗</button><button id="locBtn">◎ Use my location</button></div><small id="updated">Waiting for weather data</small></footer>
-<div class="toast" id="toast" role="status"></div>
-</div>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="app.js"></script>
-</body></html>
+      <div class="favorites-strip" id="favoritesStrip" hidden aria-label="Saved locations">
+        <span class="strip-label">Saved</span>
+        <div class="favorites-list" id="favoritesList"></div>
+      </div>
+
+      <div class="error-banner" id="errorBanner" role="alert" hidden>
+        <p id="errorText">Weather data is temporarily unavailable. Check your connection and try again.</p>
+        <button class="btn-subtle" id="retryBtn" type="button">Try again</button>
+      </div>
+
+      <div class="hero-stage">
+        <div class="hero-primary">
+          <p class="hero-eyebrow">
+            <span>Your Island. Your Weather.</span>
+            <span class="sep" aria-hidden="true">·</span>
+            <span id="placeRegion">Western Province, Coastal</span>
+          </p>
+
+          <div class="place-heading">
+            <h1 id="placeName">Colombo</h1>
+            <button class="favorite-btn" id="favoriteBtn" type="button" aria-label="Save Colombo to favourites" aria-pressed="false" title="Save to favourites">
+              <svg class="icon-22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true">
+                <path d="m12 3.2 2.74 5.55 6.12.89-4.43 4.32 1.05 6.1L12 17.18 6.52 20.06l1.05-6.1-4.43-4.32 6.12-.89L12 3.2Z"></path>
+              </svg>
+            </button>
+          </div>
+
+          <p class="hero-meta">
+            <time id="localDate">Loading Sri Lanka time…</time>
+            <span class="sep" aria-hidden="true">·</span>
+            <span class="mono-num" id="placeCoords">6.93° N, 79.86° E</span>
+          </p>
+
+          <div class="current-readout" aria-live="polite">
+            <div class="temp-display" id="tempDisplay">
+              <span class="temp-value mono-clean" id="tempNow">--</span>
+              <span class="temp-degree" aria-hidden="true">°</span>
+              <span class="sr-only" id="tempUnitLabel">Celsius</span>
+            </div>
+            <div class="condition-block">
+              <div class="condition-row">
+                <span class="hero-weather-icon" id="heroWeatherIcon" aria-hidden="true"></span>
+                <span class="condition-text" id="condition">Loading conditions…</span>
+              </div>
+              <p class="condition-sub">
+                <span id="hi">High --°</span>
+                <span class="sep" aria-hidden="true">·</span>
+                <span id="lo">Low --°</span>
+                <span class="sep" aria-hidden="true">·</span>
+                <span>Feels like <strong id="feels">--°</strong></span>
+              </p>
+            </div>
+          </div>
+
+          <p class="hero-summary" id="heroSummary">Fetching live Sri Lanka meteorological observations and extended outlook.</p>
+        </div>
+
+        <aside class="hero-glance glass-panel" aria-label="At a glance">
+          <div class="glance-row">
+            <span class="glance-label">Next rain window</span>
+            <strong class="glance-value" id="glanceRain">--</strong>
+            <span class="glance-note" id="glanceRainNote">Evaluating next 24 hours</span>
+          </div>
+          <div class="glance-row">
+            <span class="glance-label">Daylight</span>
+            <strong class="glance-value" id="glanceDaylight">--</strong>
+            <span class="glance-note" id="glanceDaylightNote">Sunrise --:-- · Sunset --:--</span>
+          </div>
+          <a class="glance-row glance-link" href="#air-quality">
+            <span class="glance-label">Air quality</span>
+            <strong class="glance-value" id="glanceAqi">--</strong>
+            <span class="glance-note" id="glanceAqiNote">View pollutant breakdown</span>
+          </a>
+        </aside>
+      </div>
+
+      <dl class="hero-metrics" aria-label="Key weather indicators">
+        <div class="hero-metric">
+          <dt>Humidity</dt>
+          <dd><span class="metric-num" id="humidity">--</span><span class="metric-unit">%</span></dd>
+          <span class="metric-note" id="humidityNote">Dew point --°</span>
+        </div>
+        <div class="hero-metric">
+          <dt>Wind speed</dt>
+          <dd><span class="metric-num" id="wind">--</span><span class="metric-unit">km/h</span></dd>
+          <span class="metric-note" id="windNote">Direction --</span>
+        </div>
+        <div class="hero-metric">
+          <dt>Rain chance</dt>
+          <dd><span class="metric-num" id="rain">--</span><span class="metric-unit">%</span></dd>
+          <span class="metric-note" id="rainNote">-- mm expected today</span>
+        </div>
+        <div class="hero-metric">
+          <dt>UV index</dt>
+          <dd><span class="metric-num" id="uv">--</span><span class="metric-unit" id="uvLevel"></span></dd>
+          <span class="metric-note" id="uvNote">Daily forecast maximum</span>
+        </div>
+      </dl>
+    </div>
+  </section>
+
+  <main class="main-content" id="mainContent">
+    <div class="container stack-lg">
+
+      <section class="section-block" id="forecast" aria-labelledby="hourlyHeading">
+        <article class="surface">
+          <div class="section-head">
+            <div>
+              <h2 id="hourlyHeading">Next 24 hours</h2>
+              <p class="section-sub">Hourly outlook in Sri Lanka time (UTC+5:30)</p>
+            </div>
+            <div class="head-controls">
+              <div class="segmented" role="group" aria-label="Hourly metric">
+                <button class="seg-btn is-active" type="button" data-hourly-mode="temp" aria-pressed="true">Temp</button>
+                <button class="seg-btn" type="button" data-hourly-mode="rain" aria-pressed="false">Rain</button>
+                <button class="seg-btn" type="button" data-hourly-mode="wind" aria-pressed="false">Wind</button>
+              </div>
+              <div class="carousel-arrows" aria-label="Scroll hourly forecast">
+                <button class="arrow-btn" id="hourlyPrev" type="button" aria-label="Previous hours">
+                  <svg class="icon-16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m15 18-6-6 6-6"></path>
+                  </svg>
+                </button>
+                <button class="arrow-btn" id="hourlyNext" type="button" aria-label="Next hours">
+                  <svg class="icon-16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m9 18 6-6-6-6"></path>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="hourly-viewport">
+            <div class="hourly-track" id="hourly" role="list" tabindex="0" aria-label="24-hour forecast entries">
+              <div class="skeleton-hour"></div>
+              <div class="skeleton-hour"></div>
+              <div class="skeleton-hour"></div>
+              <div class="skeleton-hour"></div>
+              <div class="skeleton-hour"></div>
+              <div class="skeleton-hour"></div>
+              <div class="skeleton-hour"></div>
+              <div class="skeleton-hour"></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="surface">
+          <div class="section-head">
+            <div>
+              <h2 id="dailyHeading">7-day forecast</h2>
+              <p class="section-sub" id="dailySub">Select any day for rainfall volume, UV peak, gusts, and sun times</p>
+            </div>
+            <div class="head-controls">
+              <div class="segmented" role="group" aria-label="Forecast range">
+                <button class="seg-btn is-active" type="button" data-range="7" aria-pressed="true">7 days</button>
+                <button class="seg-btn" type="button" data-range="16" aria-pressed="false">16 days</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="daily-list" id="daily" aria-live="polite">
+            <div class="skeleton-row"></div>
+            <div class="skeleton-row"></div>
+            <div class="skeleton-row"></div>
+            <div class="skeleton-row"></div>
+            <div class="skeleton-row"></div>
+            <div class="skeleton-row"></div>
+            <div class="skeleton-row"></div>
+          </div>
+        </article>
+
+        <div class="two-col-even">
+          <article class="surface chart-panel">
+            <div class="section-head section-head-compact">
+              <div>
+                <h3>Temperature trend</h3>
+                <p class="section-sub" id="tempChartSub">7-day forecast high and low</p>
+              </div>
+              <div class="chart-legend" aria-label="Series legend">
+                <span class="legend-item"><i class="swatch swatch-warm" aria-hidden="true"></i>High</span>
+                <span class="legend-item"><i class="swatch swatch-cyan" aria-hidden="true"></i>Low</span>
+              </div>
+            </div>
+            <div class="chart-stage" id="tempChartWrap">
+              <div class="chart-tooltip" id="tempTooltip" hidden></div>
+            </div>
+          </article>
+
+          <article class="surface chart-panel">
+            <div class="section-head section-head-compact">
+              <div>
+                <h3>Rain probability</h3>
+                <p class="section-sub" id="rainChartSub">Daily likelihood and expected total</p>
+              </div>
+              <span class="section-meta">Chance (%)</span>
+            </div>
+            <div class="chart-stage" id="rainChartWrap">
+              <div class="chart-tooltip" id="rainTooltip" hidden></div>
+            </div>
+          </article>
+        </div>
+
+        <div class="two-col-details">
+          <article class="surface">
+            <div class="section-head section-head-compact">
+              <div>
+                <h3>Atmospheric details</h3>
+                <p class="section-sub">Current surface conditions for <span id="detailsPlace">Colombo</span></p>
+              </div>
+            </div>
+
+            <dl class="detail-grid">
+              <div class="detail-cell">
+                <dt>Feels like</dt>
+                <dd><span class="detail-num" id="detailFeels">--</span><span class="detail-unit">°</span></dd>
+                <span class="detail-note" id="detailFeelsNote">Apparent temperature</span>
+              </div>
+              <div class="detail-cell">
+                <dt>Dew point</dt>
+                <dd><span class="detail-num" id="dew">--</span><span class="detail-unit">°</span></dd>
+                <span class="detail-note" id="dewNote">Surface moisture level</span>
+              </div>
+              <div class="detail-cell">
+                <dt>Wind direction</dt>
+                <dd class="wind-readout">
+                  <svg class="compass-icon" id="windNeedle" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9.5" stroke="currentColor" stroke-opacity="0.24" stroke-width="1.4"></circle>
+                    <path d="M12 5.2 15 15l-3-2-3 2 3-9.8Z" fill="#5cccf6"></path>
+                  </svg>
+                  <span class="detail-num" id="windDir">--</span>
+                  <span class="detail-unit" id="windDeg"></span>
+                </dd>
+                <span class="detail-note" id="gustNote">Gusts -- km/h</span>
+              </div>
+              <div class="detail-cell">
+                <dt>Pressure</dt>
+                <dd><span class="detail-num" id="pressure">--</span><span class="detail-unit">hPa</span></dd>
+                <span class="detail-note" id="pressureNote">Mean sea level</span>
+              </div>
+              <div class="detail-cell">
+                <dt>Visibility</dt>
+                <dd><span class="detail-num" id="visibility">--</span><span class="detail-unit">km</span></dd>
+                <span class="detail-note" id="visibilityNote">Horizontal sightline</span>
+              </div>
+              <div class="detail-cell">
+                <dt>Cloud cover</dt>
+                <dd><span class="detail-num" id="cloud">--</span><span class="detail-unit">%</span></dd>
+                <div class="micro-meter" aria-hidden="true"><span id="cloudBar"></span></div>
+              </div>
+            </dl>
+          </article>
+
+          <article class="surface sun-surface">
+            <div class="section-head section-head-compact">
+              <div>
+                <h3>Sun and daylight</h3>
+                <p class="section-sub" id="daylightState">Solar path today</p>
+              </div>
+            </div>
+
+            <div class="solar-arc-wrap" id="solarArcWrap" aria-hidden="true">
+              <svg class="solar-svg" viewBox="0 0 300 148" fill="none">
+                <defs>
+                  <linearGradient id="solarFill" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#eab96b" stop-opacity="0.22"></stop>
+                    <stop offset="100%" stop-color="#eab96b" stop-opacity="0"></stop>
+                  </linearGradient>
+                </defs>
+                <line x1="20" y1="122" x2="280" y2="122" stroke="rgba(186,218,240,0.18)" stroke-width="1"></line>
+                <path d="M 32 122 A 118 102 0 0 1 268 122" stroke="rgba(186,218,240,0.20)" stroke-width="1.75" stroke-dasharray="4 5" stroke-linecap="round"></path>
+                <path id="solarAreaPath" d="" fill="url(#solarFill)"></path>
+                <path id="solarProgressPath" d="" stroke="#eab96b" stroke-width="2.5" stroke-linecap="round"></path>
+                <circle id="solarDotHalo" cx="32" cy="122" r="10" fill="rgba(234,185,107,0.20)" opacity="0"></circle>
+                <circle id="solarDot" cx="32" cy="122" r="5" fill="#f7d58b" stroke="#0b1726" stroke-width="1.8" opacity="0"></circle>
+              </svg>
+            </div>
+
+            <div class="sun-times-row">
+              <div>
+                <span class="sun-label">Sunrise</span>
+                <strong class="sun-value" id="sunrise">--:--</strong>
+              </div>
+              <div class="sun-center">
+                <span class="sun-label">Duration</span>
+                <strong class="sun-value sun-value-muted" id="daylightDuration">--</strong>
+              </div>
+              <div class="sun-right">
+                <span class="sun-label">Sunset</span>
+                <strong class="sun-value" id="sunset">--:--</strong>
+              </div>
+            </div>
+
+            <div class="sun-footer">
+              <div>
+                <span class="sun-label">Precipitation today</span>
+                <strong id="precip">-- mm</strong>
+              </div>
+              <div>
+                <span class="sun-label">Peak gusts</span>
+                <strong id="gust">-- km/h</strong>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <article class="surface advisory-grid" aria-label="Daily guidance and local notices">
+          <div class="advisory-col">
+            <div class="section-head section-head-compact">
+              <div>
+                <h3>Today's briefing</h3>
+                <p class="section-sub">Practical cues drawn from the current forecast</p>
+              </div>
+            </div>
+            <div class="briefing-list" id="insights">
+              <div class="skeleton-line"></div>
+              <div class="skeleton-line"></div>
+            </div>
+          </div>
+
+          <div class="advisory-col advisory-col-bordered">
+            <div class="section-head section-head-compact">
+              <div>
+                <h3>Local weather notices</h3>
+                <p class="section-sub">Threshold-based automated summary</p>
+              </div>
+            </div>
+            <div class="notices-list" id="alerts">
+              <div class="skeleton-line"></div>
+            </div>
+            <p class="disclaimer">Automated forecast notices are not official meteorological or disaster warnings. Follow Sri Lanka's Department of Meteorology and Disaster Management Centre for authoritative alerts.</p>
+          </div>
+        </article>
+      </section>
+
+      <section class="section-block" id="map" aria-labelledby="mapHeading">
+        <article class="surface">
+          <div class="section-head section-head-compact">
+            <div>
+              <h2 id="mapHeading">Sri Lanka weather map</h2>
+              <p class="section-sub">Open-Meteo modelled current weather &amp; hourly forecast probabilities · Select a city marker for details</p>
+            </div>
+            <div class="head-controls">
+              <div class="segmented segmented-scroll" role="group" aria-label="Map visualization mode">
+                <button class="seg-btn is-active" type="button" data-map-mode="standard" aria-pressed="true">Standard</button>
+                <button class="seg-btn" type="button" data-map-mode="temp" aria-pressed="false">Temperature</button>
+                <button class="seg-btn" type="button" data-map-mode="rain" aria-pressed="false">Rain</button>
+                <button class="seg-btn" type="button" data-map-mode="wind" aria-pressed="false">Wind</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="map-toolbar">
+            <form class="map-search" id="mapSearchForm" role="search" aria-label="Find a location on the Sri Lanka map">
+              <svg class="icon-15 search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="7"></circle>
+                <path d="m20 20-3.8-3.8"></path>
+              </svg>
+              <input id="mapSearchInput" type="search" placeholder="Locate a Sri Lankan city or town on map…" autocomplete="off" spellcheck="false" aria-label="Locate a Sri Lankan city or town on map">
+              <button class="map-search-btn" id="mapSearchBtn" type="submit">Locate</button>
+            </form>
+            <div class="map-actions">
+              <button class="btn-subtle" id="mapRefreshBtn" type="button">Refresh data</button>
+              <button class="btn-subtle" id="mapCenterBtn" type="button">Center island</button>
+              <button class="btn-subtle" id="mapFocusBtn" type="button">Focus selected</button>
+            </div>
+          </div>
+
+          <div class="map-stage">
+            <div class="map-frame" id="weatherMap" role="region" aria-label="Interactive weather map of Sri Lanka"></div>
+            <div class="map-loading-pill" id="mapLoading" role="status" aria-live="polite" hidden>
+              <span class="map-spinner" aria-hidden="true"></span>
+              <span>Loading weather layer…</span>
+            </div>
+            <div class="map-notice-bar" id="mapNotice" role="status" aria-live="polite" hidden>
+              <span id="mapNoticeText"></span>
+              <button class="map-notice-retry" id="mapRetryBtn" type="button" hidden>Retry</button>
+            </div>
+          </div>
+
+          <div class="map-caption">
+            <div class="map-legend" id="mapLegend" aria-live="polite">
+              <span class="legend-item"><i class="marker-dot marker-selected" aria-hidden="true"></i>Selected city</span>
+              <span class="legend-item"><i class="marker-dot marker-default" aria-hidden="true"></i>Sri Lankan city forecast (19+)</span>
+            </div>
+            <span class="section-meta map-attrib">
+              Basemap: <a href="https://openfreemap.org/" target="_blank" rel="noreferrer">OpenFreeMap</a> · Data: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> · Weather: <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a>
+            </span>
+          </div>
+          <p class="map-footnote" id="mapFootnote">Values show modelled current conditions and hourly forecast rain probability — not live ground-station observations. Zoom or pan freely; weather data refreshes on demand or every 10 minutes.</p>
+        </article>
+      </section>
+
+      <section class="section-block" id="air-quality" aria-labelledby="airHeading">
+        <article class="surface">
+          <div class="air-top">
+            <div class="air-copy">
+              <p class="section-sub">Estimated air quality indicators</p>
+              <h2 id="airHeading">Air quality in <span id="airPlace">Colombo</span></h2>
+              <p class="air-status-line" id="airStatusLine">
+                <span class="status-glyph" id="airGlyph" aria-hidden="true">●</span>
+                <strong id="airStatus">Loading air quality…</strong>
+              </p>
+              <p class="air-advice" id="airAdvice">Current particulate and gas concentration estimates will appear here once loaded.</p>
+            </div>
+
+            <div class="aqi-gauge" aria-label="US Air Quality Index">
+              <svg class="aqi-svg" viewBox="0 0 144 144" aria-hidden="true">
+                <circle cx="72" cy="72" r="58" fill="none" stroke="rgba(186,218,240,0.12)" stroke-width="8" stroke-dasharray="273.3 364.4" stroke-linecap="round" transform="rotate(135 72 72)"></circle>
+                <circle id="aqiArc" cx="72" cy="72" r="58" fill="none" stroke="#38bdf8" stroke-width="8" stroke-dasharray="0 364.4" stroke-linecap="round" transform="rotate(135 72 72)"></circle>
+              </svg>
+              <div class="aqi-center">
+                <strong id="aqi">--</strong>
+                <span>US AQI</span>
+              </div>
+            </div>
+          </div>
+
+          <dl class="pollutant-grid">
+            <div class="pollutant-cell">
+              <dt>PM2.5</dt>
+              <dd><span class="detail-num" id="pm25">--</span><span class="detail-unit">µg/m³</span></dd>
+              <span class="detail-note">Fine particulate matter</span>
+              <div class="micro-meter" aria-hidden="true"><span id="pm25Bar"></span></div>
+            </div>
+            <div class="pollutant-cell">
+              <dt>PM10</dt>
+              <dd><span class="detail-num" id="pm10">--</span><span class="detail-unit">µg/m³</span></dd>
+              <span class="detail-note">Coarse particulate matter</span>
+              <div class="micro-meter" aria-hidden="true"><span id="pm10Bar"></span></div>
+            </div>
+            <div class="pollutant-cell">
+              <dt>Ozone (O₃)</dt>
+              <dd><span class="detail-num" id="ozone">--</span><span class="detail-unit">µg/m³</span></dd>
+              <span class="detail-note">Ground-level ozone</span>
+              <div class="micro-meter" aria-hidden="true"><span id="ozoneBar"></span></div>
+            </div>
+            <div class="pollutant-cell">
+              <dt>Nitrogen dioxide (NO₂)</dt>
+              <dd><span class="detail-num" id="no2">--</span><span class="detail-unit">µg/m³</span></dd>
+              <span class="detail-note">Urban traffic trace gas</span>
+              <div class="micro-meter" aria-hidden="true"><span id="no2Bar"></span></div>
+            </div>
+          </dl>
+
+          <div class="aqi-trend-block">
+            <div class="aqi-trend-head">
+              <span class="section-sub">Next 24 hours · US AQI trend</span>
+              <span class="section-meta mono-num" id="aqiRangeMeta"></span>
+            </div>
+            <div class="aqi-spark-wrap" id="aqiSparkWrap"></div>
+          </div>
+
+          <p class="disclaimer">Air-quality values represent modelled guidance from Open-Meteo and are not a substitute for official local monitoring stations or medical advice.</p>
+        </article>
+      </section>
+
+      <section class="section-block" id="cities" aria-labelledby="citiesHeading">
+        <div class="section-head section-head-open">
+          <div>
+            <h2 id="citiesHeading">Popular Sri Lankan cities</h2>
+            <p class="section-sub">Current conditions across the island · Select any city to switch forecasts</p>
+          </div>
+          <div class="head-controls">
+            <div class="segmented segmented-scroll" role="group" aria-label="Filter cities by region">
+              <button class="seg-btn is-active" type="button" data-city-filter="all" aria-pressed="true">All</button>
+              <button class="seg-btn" type="button" data-city-filter="coastal" aria-pressed="false">Coastal</button>
+              <button class="seg-btn" type="button" data-city-filter="highland" aria-pressed="false">Hill country</button>
+              <button class="seg-btn" type="button" data-city-filter="dry" aria-pressed="false">Dry zone</button>
+              <button class="seg-btn" type="button" data-city-filter="saved" aria-pressed="false">Saved</button>
+            </div>
+            <button class="btn-subtle" id="compareRefresh" type="button">Refresh</button>
+          </div>
+        </div>
+
+        <div class="cities-grid" id="compareGrid" aria-live="polite">
+          <div class="skeleton-card"></div>
+          <div class="skeleton-card"></div>
+          <div class="skeleton-card"></div>
+          <div class="skeleton-card"></div>
+          <div class="skeleton-card"></div>
+          <div class="skeleton-card"></div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-identity">
+        <a class="brand brand-footer" href="#top" aria-label="Island Weather home">
+          <span class="brand-icon brand-icon-sm" aria-hidden="true">☼</span>
+          <span class="brand-wordmark">island<span class="thin">weather</span></span>
+        </a>
+        <p class="footer-tagline">Your Island. Your Weather.</p>
+      </div>
+
+      <div class="footer-meta">
+        <p>Forecast and air-quality data via <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a> · Map via <a href="https://openfreemap.org/" target="_blank" rel="noreferrer">OpenFreeMap</a> &amp; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a></p>
+        <p id="updated">Waiting for weather data…</p>
+      </div>
+
+      <div class="footer-actions">
+        <button class="btn-subtle" id="footerShareBtn" type="button">Share forecast</button>
+        <button class="btn-subtle" id="footerLocBtn" type="button">Use location</button>
+        <a class="btn-subtle" href="#top">Back to top</a>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="https://unpkg.com/maplibre-gl@5.1.0/dist/maplibre-gl.js" crossorigin=""></script>
+  <script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.1.4/leaflet-maplibre-gl.js" crossorigin=""></script>
+  <script src="./app.js"></script>
+</body>
+</html>

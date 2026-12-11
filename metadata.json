@@ -1,0 +1,5 @@
+{
+  "name": "Island Weather",
+  "description": "Island Weather — Your Island. Your Weather. Live weather, hourly and 16-day forecasts, air quality, and an interactive map across Sri Lanka.",
+  "requestFramePermissions": ["geolocation"]
+}
